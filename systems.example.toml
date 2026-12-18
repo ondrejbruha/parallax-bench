@@ -24,3 +24,15 @@ config = { base_url = "${EDGE_ANT_BASE_URL}", jwt_secret = "${EDGE_ANT_JWT_SECRE
 id = "multilingual-e5-large"
 adapter = "parallax_bench.adapters.baseline_local:BaselineLocalSystem"
 config = { retrieval_mode = "dense", embedding_model = "intfloat/multilingual-e5-large", data_dir = ".parallax/e5-large" }
+
+# Local BM25 retrieval + hosted answers. API keys are read directly from
+# OPENAI_API_KEY or GEMINI_API_KEY. Select a Chat Completions model by ID.
+[[systems]]
+id = "openai"
+adapter = "parallax_bench.adapters.chat:ChatRagSystem"
+config = { provider = "openai", model = "${OPENAI_MODEL}", data_dir = ".parallax/openai" }
+
+[[systems]]
+id = "gemini"
+adapter = "parallax_bench.adapters.chat:ChatRagSystem"
+config = { provider = "gemini", model = "${GEMINI_MODEL}", data_dir = ".parallax/gemini" }

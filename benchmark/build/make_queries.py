@@ -1,4 +1,4 @@
-"""Reproduce query-set generation (requires an Anthropic API key).
+"""Build queries and translations with Anthropic, OpenAI or Google Gemini.
 
 Two-stage pipeline per the methodology:
 
@@ -9,17 +9,14 @@ Two-stage pipeline per the methodology:
 2. **Translate** each query into the remaining languages.  All variants share
    a ``query_group``, which is what makes paired tests possible.
 
-Additionally, for a ~10% validation sample, queries are generated *natively*
-from each language version (``origin: "native"``) — not parallel, so they
-never enter the main table, but trends over them defend the translationese
-objection.
+This script generates translated groups only.
 
 The exact prompts, model and date used for a released query set are recorded
 verbatim in ``benchmark/<version>/generation.md``.
 
 Usage:
     python benchmark/build/make_queries.py --data-version v1 \
-        --languages cs,en,de --queries-per-doc 2 --out benchmark/v1/queries.jsonl
+        --languages cs,en,de --queries-per-doc 2 --out drafts/queries.jsonl
 """
 
 from __future__ import annotations
@@ -27,10 +24,13 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
 
+from parallax_bench.adapters.chat import ChatClient
 from parallax_bench.data import load_dataset
 
 MODEL = "claude-opus-5"
@@ -74,7 +74,7 @@ class _QueryList(BaseModel):
     queries: list[str]
 
 
-def _client():
+def _anthropic_client():
     try:
         import anthropic
     except ImportError as exc:
@@ -82,17 +82,17 @@ def _client():
     return anthropic.Anthropic()
 
 
-def _text_response(client, prompt: str) -> str:
+def _anthropic_response(client, model: str, prompt: str) -> str:
     response = client.messages.create(
-        model=MODEL,
+        model=model,
         max_tokens=16000,
         messages=[{"role": "user", "content": prompt}],
     )
     return next(block.text for block in response.content if block.type == "text").strip()
 
 
-def generate_queries(client, celex: str, text: str, n: int) -> list[str]:
-    raw = _text_response(client, GENERATION_PROMPT.format(n=n, celex=celex, text=text))
+def generate_queries(complete: Callable[[str], str], celex: str, text: str, n: int) -> list[str]:
+    raw = complete(GENERATION_PROMPT.format(n=n, celex=celex, text=text))
     if raw.startswith("```"):
         raw = raw.strip("`").removeprefix("json").strip()
     try:
@@ -101,9 +101,8 @@ def generate_queries(client, celex: str, text: str, n: int) -> list[str]:
         raise RuntimeError(f"unparseable generation output for {celex}: {raw[:200]}") from exc
 
 
-def translate(client, text: str, target_lang: str) -> str:
-    return _text_response(
-        client,
+def translate(complete: Callable[[str], str], text: str, target_lang: str) -> str:
+    return complete(
         TRANSLATION_PROMPT.format(target_language=LANGUAGE_NAMES[target_lang], text=text),
     )
 
@@ -117,11 +116,27 @@ def main() -> None:
     parser.add_argument("--queries-per-doc", type=int, default=2)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--qrels-out", type=Path, default=None)
+    parser.add_argument(
+        "--provider", choices=("anthropic", "openai", "gemini"), default="anthropic"
+    )
+    parser.add_argument("--model", help="Chat model ID (required for OpenAI and Gemini)")
     args = parser.parse_args()
+    if args.provider != "anthropic" and not args.model:
+        parser.error("--model is required for OpenAI and Gemini")
+    model = args.model or MODEL
 
     langs = args.languages.split(",")
     ds = load_dataset(args.data_version, args.data_dir)
-    client = _client()
+    if args.provider == "anthropic":
+        complete: Callable[[str], str] = partial(_anthropic_response, _anthropic_client(), model)
+        label = model
+    else:
+        try:
+            client = ChatClient(args.provider, model)
+        except ValueError as exc:
+            parser.error(str(exc))
+        complete = client.complete
+        label = f"{args.provider}/{client.model}"
     today = dt.date.today().isoformat()
 
     celexes = sorted({m.celex for m in ds.manifest})
@@ -133,13 +148,13 @@ def main() -> None:
         if not pivot_path.is_file():
             raise SystemExit(f"missing pivot text for {celex}; run `parallax-bench fetch` first")
         queries = generate_queries(
-            client, celex, pivot_path.read_text(encoding="utf-8"), args.queries_per_doc
+            complete, celex, pivot_path.read_text(encoding="utf-8"), args.queries_per_doc
         )
         for q_text in queries:
             counter += 1
             group = f"q{counter:05d}"
             for lang in langs:
-                text = q_text if lang == args.pivot else translate(client, q_text, lang)
+                text = q_text if lang == args.pivot else translate(complete, q_text, lang)
                 rows.append(
                     {
                         "query_id": f"{group}_{lang}",
@@ -149,8 +164,8 @@ def main() -> None:
                         "source_celex": celex,
                         "origin": "translated",
                         "pivot_lang": args.pivot,
-                        "generator": f"{MODEL} ({today})",
-                        "translator": f"{MODEL} ({today})",
+                        "generator": f"{label} ({today})",
+                        "translator": f"{label} ({today})",
                         "query_set_version": args.data_version,
                     }
                 )
