@@ -12,6 +12,48 @@ class RagSystem(Protocol):
     def generate(self, query: str, index_names: list[str], mode: str) -> Answer: ...
 ```
 
+## Hosted generation
+
+The `openai` and `gemini` systems in `systems.example.toml` use local BM25
+and the same top passage as the extractive baseline. The adapter sends the
+question, passage and document ID to the selected provider. With no match
+it returns an empty answer without an API call. Only an inline `[doc_id]`
+matching the supplied source counts as a citation. Use the default
+`direct` mode. Other mode labels do not change the prompt.
+
+Set the variables for the provider you intend to run. Keep API keys in the
+environment. Choose a text model ID supported by the corresponding endpoint.
+
+| System | Key | Model ID | Endpoint documentation |
+|---|---|---|---|
+| `openai` | `OPENAI_API_KEY` | `OPENAI_MODEL` | [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) |
+| `gemini` | `GEMINI_API_KEY` | `GEMINI_MODEL` | [Gemini API compatibility](https://ai.google.dev/gemini-api/docs/openai) |
+
+These are paid API workflows depending on account terms. Even the smoke
+subset can issue many requests. The regular `baseline-local` stays offline.
+Run either command from the repository root with the example configuration.
+
+```bash
+parallax-bench run --systems systems.example.toml --system openai --phase generation --subset v2
+parallax-bench run --systems systems.example.toml --system gemini --phase generation --subset v2
+```
+
+The query builder separately accepts `--provider` and `--model`. It sends
+each full English document in one request, then each question once per
+target language. Choose a model whose context fits the largest document.
+Use a fresh output directory to avoid overwriting existing queries and qrels.
+
+```bash
+python benchmark/build/make_queries.py --data-version v2 --languages cs,en,de \
+  --provider openai --model "$OPENAI_MODEL" --out drafts/openai/queries.jsonl
+python benchmark/build/make_queries.py --data-version v2 --languages cs,en,de \
+  --provider gemini --model "$GEMINI_MODEL" --out drafts/gemini/queries.jsonl
+```
+
+Both use the project's existing HTTP client. Without `--provider`, the builder
+still uses Anthropic and requires its optional SDK and `ANTHROPIC_API_KEY`.
+Record the model, prompts and date when publishing a new query set.
+
 ## The three rules
 
 **(a) `index()` blocks until documents are searchable.** If your system

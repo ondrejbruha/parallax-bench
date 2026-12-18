@@ -1,0 +1,54 @@
+# Draft v2 selection. Original acts, not consolidated texts.
+# Retained from v1
+32016R0679   # GDPR — General Data Protection Regulation (2016/679)
+32024R1689   # AI Act — Artificial Intelligence Act (2024/1689)
+32022L2555   # NIS2 — Directive on measures for a high common level of cybersecurity (2022/2555)
+32022R2554   # DORA — Digital Operational Resilience Act (2022/2554)
+
+# 46 additional directives (short Czech labels)
+32016L0680   # Ochrana osobních údajů při prosazování práva
+32016L2102   # Přístupnost webů a mobilních aplikací veřejného sektoru
+32018L1972   # Evropský kodex pro elektronické komunikace
+32019L0770   # Smlouvy o poskytování digitálního obsahu a služeb
+32019L0771   # Smlouvy o prodeji zboží
+32019L0790   # Autorské právo na jednotném digitálním trhu
+32019L0882   # Požadavky na přístupnost výrobků a služeb
+32022L2557   # Odolnost kritických subjektů (CER)
+32013L0011   # Alternativní řešení spotřebitelských sporů
+32014L0017   # Spotřebitelské úvěry na nemovitosti určené k bydlení
+32015L2302   # Souborné cestovní služby a spojené cestovní služby
+32020L1828   # Zástupné žaloby na ochranu kolektivních zájmů spotřebitelů
+32023L2225   # Spotřebitelské úvěry
+32014L0024   # Zadávání veřejných zakázek
+32014L0025   # Zadávání zakázek ve vodním hospodářství, energetice, dopravě a poštovních službách
+32014L0023   # Udělování koncesí
+32014L0065   # Trhy finančních nástrojů (MiFID II)
+32015L2366   # Platební služby (PSD2)
+32015L0849   # Předcházení praní peněz a financování terorismu (AMLD4)
+32019L1937   # Ochrana oznamovatelů
+32019L1152   # Transparentní a předvídatelné pracovní podmínky
+32019L1158   # Rovnováha mezi pracovním a soukromým životem rodičů a pečujících osob
+32022L2041   # Přiměřené minimální mzdy
+32023L0970   # Transparentnost odměňování a rovná odměna mužů a žen
+32003L0088   # Úprava pracovní doby
+32000L0060   # Rámec pro vodní politiku
+32008L0098   # Rámcová směrnice o odpadech
+32010L0075   # Průmyslové emise
+32011L0092   # Posuzování vlivů záměrů na životní prostředí (EIA)
+32012L0019   # Odpadní elektrická a elektronická zařízení
+32018L2001   # Podpora energie z obnovitelných zdrojů
+32019L0904   # Omezení dopadu některých plastových výrobků na životní prostředí
+32020L2184   # Jakost pitné vody
+32023L1791   # Energetická účinnost
+32024L1275   # Energetická náročnost budov
+31996L0009   # Právní ochrana databází
+32013L0034   # Účetní závěrky a související zprávy
+32009L0024   # Právní ochrana počítačových programů
+32016L0943   # Ochrana obchodního tajemství
+32014L0055   # Elektronická fakturace při zadávání veřejných zakázek
+32011L0007   # Opožděné platby v obchodních transakcích
+32014L0092   # Platební účty
+32016L0097   # Distribuce pojištění
+32009L0103   # Pojištění odpovědnosti z provozu motorových vozidel
+32024L1799   # Podpora oprav zboží
+32024L2853   # Odpovědnost za vadné výrobky

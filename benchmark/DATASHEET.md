@@ -30,9 +30,11 @@ multilingual RAG systems using parallel legislative corpora.
 
 ## Collection & generation
 
-Corpus documents come from EUR-Lex (parallel EU legislation, stable CELEX
-identifiers). Query generation is documented verbatim — prompt, model,
-date — in each version's `generation.md`. Where an LLM generated or
+Corpus documents come from EUR-Lex and the EU Publications Office's CELLAR
+repository (parallel EU legislation, stable CELEX identifiers).
+Each version's `generation.md` documents query generation and provenance.
+The [v2 draft](v2/generation.md) uses one translated group per act and has
+no native validation sample. Where an LLM generated or
 translated queries, this is disclosed there; primary sets are
 pivot-generated (English) and translated (`origin: "translated"`), with a
 native-generation validation sample (`origin: "native"`).

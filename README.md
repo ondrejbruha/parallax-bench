@@ -81,6 +81,11 @@ instances of the same adapter — never as extra protocol parameters. The
 adapter protocol has exactly four methods (`describe`, `index`, `search`,
 `generate`); see [docs/adding-a-system.md](docs/adding-a-system.md).
 
+For **OpenAI or Google Gemini**, set the selected provider's API key and
+model ID in the environment. The [hosted generation guide](docs/adding-a-system.md#hosted-generation)
+covers RAG answers, query generation and translation. These commands send
+data to the selected provider and can incur charges.
+
 The example configuration includes four recommended retrieval runs: the
 built-in lexical BM25 baseline, a pure `intfloat/multilingual-e5-large` dense
 baseline, and Edge Ant with and without reranking. These are separate configured
@@ -138,7 +143,12 @@ CI validates the schema. There is no submission leaderboard by design.
 the documents). `parallax-bench fetch` downloads them from EUR-Lex and
 verifies checksums; if a source document changes, the run fails loudly.
 
-The single exception is `benchmark/smoke/` (10 documents × 3 languages,
+The [v2 draft](benchmark/v2/generation.md) retains the four v1 acts and adds
+46 directives from the EU Publications Office. It has one query group per
+act in Czech, English and German. Use `parallax-bench fetch --data-version v2`
+and `parallax-bench validate --data-version v2` to check a local copy.
+
+The single exception to text redistribution is `benchmark/smoke/` (10 documents × 3 languages,
 including texts) which exists so the quickstart works offline.
 
 ## Licensing
